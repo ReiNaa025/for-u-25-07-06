@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Girlfriend?</title>
+    <style>
+        body {
+            font-family: 'Rhapsody', cursive;
+            background: linear-gradient(135deg, #ffb6c1, #ff69b4);
+            color: #fff;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            text-align: center;
+            max-width: 600px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+        }
+        h1, h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+        p {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+        button {
+            font-family: 'Rhapsody', cursive;
+            font-size: 1.2em;
+            padding: 15px 30px;
+            margin: 10px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .yes-btn {
+            background: #ff1493;
+            color: white;
+        }
+        .yes-btn:hover {
+            background: #ff69b4;
+            transform: scale(1.1);
+        }
+        .no-btn {
+            background: #dc143c;
+            color: white;
+        }
+        .no-btn:hover {
+            background: #b22222;
+        }
+        .continue-btn {
+            background: #ff69b4;
+            color: white;
+        }
+        .continue-btn:hover {
+            background: #ff1493;
+            transform: scale(1.05);
+        }
+        .date-picker {
+            margin: 20px 0;
+        }
+        .date-picker input {
+            font-size: 1.2em;
+            padding: 10px;
+            border-radius: 10px;
+            border: none;
+        }
+        .activities {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        .activity {
+            margin: 10px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .activity.selected {
+            background: #ff1493;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 20px;
+            margin: 20px 0;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .heart {
+            position: absolute;
+            font-size: 2em;
+            color: #ff1493;
+            pointer-events: none;
+            animation: fadeOut 1s ease-out forwards;
+        }
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Page 1: Proposal -->
+        <div id="page1">
+            <h1>Will You Be My Girlfriend?</h1>
+            <p>I've been thinking about you a lot, and I can't imagine my life without you. Will you make me the happiest person ever?</p>
+            <button class="yes-btn" onclick="nextPage(2)">Yes I do</button>
+            <button class="no-btn" id="noBtn" onclick="alert('Aww, try again! 😘')">No, leave me alone</button>
+        </div>
+
+        <!-- Page 2: Schedule Date -->
+        <div id="page2" class="hidden">
+            <h2>Let's Schedule Our First Date!</h2>
+            <p>Pick a date and what we'd like to do together.</p>
+            <div class="date-picker">
+                <label for="date">Choose a Date:</label><br>
+                <input type="date" id="date" min="2023-01-01">
+            </div>
+            <div class="activities">
+                <div class="activity" data-activity="gaming">Gaming</div>
+                <div class="activity" data-activity="walking">Walking Together</div>
+                <div class="activity" data-activity="movie">Movie</div>
+            </div>
+            <button class="continue-btn" onclick="nextPage(3)">Continue</button>
+        </div>
+
+        <!-- Page 3: Date Card -->
+        <div id="page3" class="hidden">
+            <h2>Our Date is Set!</h2>
+            <div class="card" id="dateCard">
+                <p>Can't wait for our date!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Hearts trailing cursor
+        document.addEventListener('mousemove', function(e) {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.textContent = '❤️';
+            heart.style.left = e.pageX + 'px';
+            heart.style.top = e.pageY + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 1000);
+        });
+
+        // No button movement on hover
+        const noBtn = document.getElementById('noBtn');
+        noBtn.addEventListener('mouseenter', function() {
+            const container = document.querySelector('.container');
+            const rect = container.getBoundingClientRect();
+            const btnRect = noBtn.getBoundingClientRect();
+            const maxX = rect.width - btnRect.width;
+            const maxY = rect.height - btnRect.height;
+            const randomX = Math.random() * maxX;
+            const randomY = Math.random() * maxY;
+            noBtn.style.position = 'absolute';
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        });
+
+        // Activity selection
+        let selectedActivity = '';
+        document.querySelectorAll('.activity').forEach(activity => {
+            activity.addEventListener('click', function() {
+                document.querySelectorAll('.activity').forEach(a => a.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedActivity = this.dataset.activity;
+            });
+        });
+
+        // Page navigation
+        function nextPage(page) {
+            document.querySelectorAll('[id^="page"]').forEach(p => p.classList.add('hidden'));
+            document.getElementById('page' + page).classList.remove('hidden');
+            if (page === 3) {
+                const date = document.getElementById('date').value;
+                const activity = selectedActivity.charAt(0).toUpperCase() + selectedActivity.slice(1);
+                document.getElementById('dateCard').innerHTML = `
+                    <p><strong>Date:</strong> ${date || 'Not selected'}</p>
+                    <p><strong>Activity:</strong> ${activity || 'Not selected'}</p>
+                    <p>I'm so excited! 💕</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
